@@ -16,6 +16,7 @@ manifest() {
 	"$root/scripts/winget-manifest.sh" "$@"
 }
 installer=$tmp/out/AhaSend.CLI.installer.yaml
+locale=$tmp/out/AhaSend.CLI.locale.en-US.yaml
 
 expect_success "a release's checksums.txt makes the manifests" manifest v1.2.3 "$tmp/assets" "$tmp/out"
 expect_output "it writes the three manifests" "AhaSend.CLI.installer.yaml
@@ -29,6 +30,8 @@ expect_success "the x64 installer has its SHA-256" grep -qxF "    InstallerSha25
 expect_success "the arm64 installer is the arm64 zip" grep -qxF \
 	"    InstallerUrl: https://releases.example.com/a&b/download/v1.2.3/ahasend_1.2.3_windows_arm64.zip" "$installer"
 expect_success "the arm64 installer has its SHA-256" grep -qxF "    InstallerSha256: $arm64" "$installer"
+expect_success "the locale manifest links the privacy policy (WinGet policy 1.5.1)" grep -qxF \
+	"PrivacyUrl: https://ahasend.com/privacy" "$locale"
 expect_error "a checksums.txt without a zip fails" "has no line for ahasend_1.2.3_windows_arm64.zip" \
 	manifest v1.2.3 "$tmp/no-arm64" "$tmp/out-no-arm64"
 expect_error "a tag that is not a release tag fails" "v1.2 is not a release tag" \
