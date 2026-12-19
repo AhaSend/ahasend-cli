@@ -48,7 +48,7 @@ func addFullRenders(renders map[string]func(ResponseHandler) error) {
 	usage.BillingPeriod = responses.SubAccountUsageBillingPeriod{Start: styleTime, End: styleTime}
 	contact := contactFixture()
 	list := listFixture()
-	member := listMemberFixture()
+	member := addedMemberFixture()
 	template := templateFixture()
 	version := templateVersionDetailFixture()
 	campaign := campaignFixture()
@@ -277,6 +277,7 @@ func addSparseRenders(renders map[string]func(ResponseHandler) error) {
 	contact := responses.Contact{Email: "user@example.com"}
 	list := responses.ContactList{Name: "Newsletter"}
 	member := responses.ListContact{Email: "member@example.com"}
+	addedMember := responses.ListContactAddResult{Email: "member@example.com"}
 	segment := responses.Segment{Name: "Engaged"}
 	segmentMember := responses.SegmentContact{Email: "member@example.com"}
 	template := responses.Template{Name: "Welcome"}
@@ -351,7 +352,7 @@ func addSparseRenders(renders map[string]func(ResponseHandler) error) {
 		"lists list": func(h ResponseHandler) error {
 			return h.HandleListsList(&responses.PaginatedContactListsResponse{Data: []responses.ContactList{list}}, ListConfig{})
 		},
-		"member": func(h ResponseHandler) error { return h.HandleSingleListMember(&member, SingleConfig{}) },
+		"member": func(h ResponseHandler) error { return h.HandleSingleListMember(&addedMember, SingleConfig{}) },
 		"members list": func(h ResponseHandler) error {
 			return h.HandleListMemberList(&responses.PaginatedListContactsResponse{Data: []responses.ListContact{member}}, ListConfig{})
 		},

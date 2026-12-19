@@ -18,8 +18,10 @@ func NewSetCommand() *cobra.Command {
 		Long: `Add one existing contact to a list, or change its membership, by contact ID
 or raw email.
 
-Without --subscription-status a new member is confirmed and an existing one
-keeps its status. A complained membership cannot be changed.`,
+Without --subscription-status a new member of a single opt-in list is
+confirmed, and an existing one keeps its status. On a double opt-in list, a
+member that becomes unconfirmed, with no status or with unconfirmed, gets the
+list's confirmation email. A complained membership cannot be changed.`,
 		Example: `  # Add a contact to a list
   ahasend lists members set 123e4567-e89b-12d3-a456-426614174000 person@example.com
 

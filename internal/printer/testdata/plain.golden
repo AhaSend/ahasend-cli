@@ -456,6 +456,7 @@ Totals:
   Bounced: 2
   Suppressed: 4
   Complained: 2
+  Unsubscribed: 12
   Deferred: 6
   Opened: 10
   Clicked: 8
@@ -466,6 +467,7 @@ Time Period: 2026-09-10 10:30:00 UTC+2 to 2026-09-10 11:30:00 UTC+2
   Bounced: 1
   Suppressed: 2
   Complained: 1
+  Unsubscribed: 6
   Deferred: 3
   Opened: 5
   Clicked: 4
@@ -476,6 +478,7 @@ Time Period: 2026-09-10 11:30:00 UTC+2 to 2026-09-10 12:30:00 UTC+2
   Bounced: 1
   Suppressed: 2
   Complained: 1
+  Unsubscribed: 6
   Deferred: 3
   Opened: 5
   Clicked: 4
@@ -489,6 +492,7 @@ Totals:
   Bounced: 2
   Suppressed: 4
   Complained: 2
+  Unsubscribed: 12
   Deferred: 6
   Opened: 10
   Clicked: 8
@@ -500,6 +504,7 @@ Time Period: 2026-09-10 10:30:00 UTC+2 to 2026-09-10 11:30:00 UTC+2
   Bounced: 1
   Suppressed: 2
   Complained: 1
+  Unsubscribed: 6
   Deferred: 3
   Opened: 5
   Clicked: 4
@@ -511,6 +516,7 @@ Time Period: 2026-09-10 10:30:00 UTC+2 to 2026-09-10 11:30:00 UTC+2
   Bounced: 1
   Suppressed: 2
   Complained: 1
+  Unsubscribed: 6
   Deferred: 3
   Opened: 5
   Clicked: 4
@@ -1971,6 +1977,7 @@ Totals:
   Bounced: 0
   Suppressed: 0
   Complained: 0
+  Unsubscribed: 0
   Deferred: 0
   Opened: 0
   Clicked: 0
@@ -1981,6 +1988,7 @@ Time Period:  to
   Bounced: 0
   Suppressed: 0
   Complained: 0
+  Unsubscribed: 0
   Deferred: 0
   Opened: 0
   Clicked: 0

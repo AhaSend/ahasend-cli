@@ -2,6 +2,7 @@ package cmdutil
 
 import (
 	"bytes"
+	"encoding"
 	"encoding/json"
 	stderrors "errors"
 	"fmt"
@@ -11,6 +12,7 @@ import (
 	"slices"
 	"strconv"
 	"strings"
+	"time"
 
 	"github.com/AhaSend/ahasend-cli/internal/errors"
 )
@@ -144,11 +146,13 @@ func decodeRaw(raw json.RawMessage, target any, subject, kind string, strict boo
 }
 
 // jsonInputError is the validation error of JSON input, named by subject,
-// that does not decode as a value of kind. Its message names no Go type: a
-// field of the wrong type is named with the JSON type it needs.
+// that does not decode as a value of kind. Its message names no Go type or
+// layout: a field of the wrong type is named with the JSON type it needs, and
+// a time that does not parse with the format it needs.
 func jsonInputError(subject, kind string, err error) error {
 	var typeErr *json.UnmarshalTypeError
 	var syntaxErr *json.SyntaxError
+	var timeErr *time.ParseError
 	switch {
 	case err == io.EOF:
 		return errors.NewValidationError(subject+" is empty", nil)
@@ -157,6 +161,9 @@ func jsonInputError(subject, kind string, err error) error {
 			subject, fieldPath(typeErr.Field), jsonTypeName(typeErr.Type)), nil)
 	case stderrors.As(err, &typeErr), stderrors.As(err, &syntaxErr), stderrors.Is(err, io.ErrUnexpectedEOF):
 		return errors.NewValidationError(subject+" must be a "+kind, nil)
+	case stderrors.As(err, &timeErr):
+		return errors.NewValidationError(fmt.Sprintf("%s is invalid: %q is not an RFC 3339 time, such as 2026-12-01T10:00:00Z",
+			subject, timeErr.Value), nil)
 	default:
 		// Such as an unknown field, or a field value the field type refuses
 		return errors.NewValidationError(subject+" is invalid: "+strings.TrimPrefix(err.Error(), "json: "), nil)
@@ -176,10 +183,21 @@ func fieldPath(field string) string {
 	return strings.Join(keys, ".")
 }
 
+var (
+	jsonUnmarshalerType = reflect.TypeFor[json.Unmarshaler]()
+	textUnmarshalerType = reflect.TypeFor[encoding.TextUnmarshaler]()
+)
+
 // jsonTypeName names the JSON type a value of Go type t is decoded from.
 func jsonTypeName(t reflect.Type) string {
-	if t == reflect.TypeOf(json.Number("")) {
+	switch {
+	case t == reflect.TypeFor[json.Number]():
 		return "a number"
+	case t == reflect.TypeFor[time.Time]():
+		return "an RFC 3339 time string, such as 2026-12-01T10:00:00Z"
+	case reflect.PointerTo(t).Implements(textUnmarshalerType) && !reflect.PointerTo(t).Implements(jsonUnmarshalerType):
+		// Such as a UUID, which the decoder reads from a string only
+		return "a string"
 	}
 	switch t.Kind() {
 	case reflect.String:

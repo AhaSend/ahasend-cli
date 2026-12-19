@@ -358,8 +358,8 @@ func (m *MockClient) BatchAddListContacts(listID uuid.UUID, req requests.BatchAd
 	return result[responses.BatchAddListContactsResponse](m.Called(withOptions([]interface{}{listID, req}, opts)...))
 }
 
-func (m *MockClient) UpsertListContact(listID uuid.UUID, idOrEmail string, req requests.UpsertListContactRequest) (*responses.ListContact, error) {
-	return result[responses.ListContact](m.Called(listID, idOrEmail, req))
+func (m *MockClient) UpsertListContact(listID uuid.UUID, idOrEmail string, req requests.UpsertListContactRequest) (*responses.ListContactAddResult, error) {
+	return result[responses.ListContactAddResult](m.Called(listID, idOrEmail, req))
 }
 
 func (m *MockClient) DeleteListContact(listID uuid.UUID, idOrEmail string) (*common.SuccessResponse, error) {

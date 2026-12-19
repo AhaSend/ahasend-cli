@@ -105,9 +105,9 @@ func TestEmailStatsCSVHasOneLinePerRowWithoutTheTotals(t *testing.T) {
 	render := func(h ResponseHandler) error { return h.HandleEmailStats(styleEmailStats(true), StatsConfig{}) }
 
 	assert.Equal(t, "from_timestamp,to_timestamp,sender_domain,reception_count,delivered_count,bounced_count,"+
-		"suppressed_count,complained_count,deferred_count,opened_count,clicked_count\n"+
-		"2026-09-10T08:30:00Z,2026-09-10T09:30:00Z,example.com,9,8,1,2,1,3,5,4\n"+
-		"2026-09-10T08:30:00Z,2026-09-10T09:30:00Z,example.org,9,8,1,2,1,3,5,4\n", renderWith(t, "csv", render))
+		"suppressed_count,complained_count,unsubscribed_count,deferred_count,opened_count,clicked_count\n"+
+		"2026-09-10T08:30:00Z,2026-09-10T09:30:00Z,example.com,9,8,1,2,1,6,3,5,4\n"+
+		"2026-09-10T08:30:00Z,2026-09-10T09:30:00Z,example.org,9,8,1,2,1,6,3,5,4\n", renderWith(t, "csv", render))
 }
 
 // TestEmailStatsWithoutRowsShowTheTotals checks that a breakdown in which no
@@ -119,7 +119,7 @@ func TestEmailStatsWithoutRowsShowTheTotals(t *testing.T) {
 	render := func(h ResponseHandler) error { return h.HandleEmailStats(stats, StatsConfig{}) }
 
 	table := renderWith(t, "table", render)
-	assert.Equal(t, []string{"18", "16", "2", "4", "2", "6", "10", "8"}, tableCells(table)[1][1:])
+	assert.Equal(t, []string{"18", "16", "2", "4", "2", "12", "6", "10", "8"}, tableCells(table)[1][1:])
 	assert.True(t, strings.HasSuffix(table, "\nNo domain has email statistics in this time range\n"), table)
 	plain := renderWith(t, "plain", render)
 	assert.Contains(t, plain, "Totals:\n  Time Period: ")

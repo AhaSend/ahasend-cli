@@ -17,7 +17,7 @@ func NewBatchCommand() *cobra.Command {
 		Long: `Synchronously create or update up to 1,000 contacts from a JSON file whose
 only top-level field is data. The limit counts every item, duplicates included.
 Items may only hold contact fields, and no field may be null; leave a field out
-to keep it unchanged. An attribute value of null removes that attribute.
+instead. An attribute value of null removes that attribute.
 
 The API reports each item's outcome. The whole result is printed, and the
 command exits 1 when any item failed. Reuse an idempotency key only when

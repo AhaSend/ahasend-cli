@@ -51,7 +51,7 @@ func TestFixedValuesAcceptAnyCaseAndSendTheAPISpelling(t *testing.T) {
 		{[]string{"lists", "members", "list", rawTestID, "--subscription-status", "UNSUBSCRIBED"},
 			returns[responses.PaginatedListContactsResponse]("GetListContacts", csvListBody), "UNSUBSCRIBED", `"unsubscribed"`},
 		{[]string{"lists", "members", "set", rawTestID, "a@example.com", "--subscription-status", "UNCONFIRMED"},
-			returns[responses.ListContact]("UpsertListContact", csvItemBody), "UNCONFIRMED", `"unconfirmed"`},
+			returns[responses.ListContactAddResult]("UpsertListContact", csvItemBody), "UNCONFIRMED", `"unconfirmed"`},
 		{[]string{"messages", "list", "--status", "DELIVERED", "--status", "sandbox bounced"},
 			returns[responses.PaginatedMessagesResponse]("GetMessages", csvListBody), "DELIVERED", `"Delivered,Sandbox Bounced"`},
 		{[]string{"stats", "bounces", "--group-by", "WEEK"},

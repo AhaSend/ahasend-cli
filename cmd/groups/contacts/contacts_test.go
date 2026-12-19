@@ -491,7 +491,7 @@ func TestBatchStrictEnvelopeNullAttributeClearsAndIdempotency(t *testing.T) {
 }
 
 func TestBatchNullContactFieldRejectedBeforeAuthentication(t *testing.T) {
-	for _, field := range []string{"first_name", "last_name", "status", "status_reason", "unsubscribed", "attributes"} {
+	for _, field := range []string{"external_id", "first_name", "last_name", "language", "status", "status_reason", "unsubscribed", "attributes"} {
 		t.Run(field, func(t *testing.T) {
 			path := testutil.WriteTempFile(t, "contacts.json", `{"data":[{"email":"one@example.com"},{"email":"two@example.com","`+field+`":null}]}`)
 			authCalled := testutil.RefuseAuth(t)
@@ -524,6 +524,28 @@ func TestBatchSendsDuplicatesUnknownStatusAndMalformedEmailUnchanged(t *testing.
 	mockClient.AssertExpectations(t)
 }
 
+// TestBatchSendsExternalIDAndLanguage checks that external_id and language
+// reach the request as written, an empty string included, which removes the
+// value.
+func TestBatchSendsExternalIDAndLanguage(t *testing.T) {
+	path := testutil.WriteTempFile(t, "contacts.json", `{"data":[`+
+		`{"email":"one@example.com","external_id":"crm-1","language":"de"},`+
+		`{"email":"two@example.com","external_id":"","language":""}]}`)
+	externalID, language, empty := "crm-1", "de", ""
+	expected := requests.BatchUpsertContactsRequest{Data: []requests.BatchUpsertContactInput{
+		{Email: "one@example.com", ExternalID: &externalID, Language: &language},
+		{Email: "two@example.com", ExternalID: &empty, Language: &empty},
+	}}
+	mockClient := &mocks.MockClient{}
+	mockClient.On("BatchUpsertContacts", expected).
+		Return(&responses.BatchUpsertContactsResponse{Object: "list"}, nil)
+	testutil.InjectClient(t, mockClient)
+
+	_, err := testutil.RunPlain(t, NewBatchCommand(), "--file", path)
+	require.NoError(t, err)
+	mockClient.AssertExpectations(t)
+}
+
 // partialBatchResponse is a batch result in which one of two contacts failed.
 const partialBatchResponse = `{"object":"list","created":1,"updated":0,"failed":1,"data":[` +
 	`{"position":0,"email":"one@example.com","outcome":"created","contact":{"object":"contact","id":"11111111-1111-4111-8111-111111111111","email":"one@example.com",` +
@@ -533,10 +555,9 @@ const partialBatchResponse = `{"object":"list","created":1,"updated":0,"failed":
 
 func partialBatchMock(t *testing.T) {
 	t.Helper()
-	var response responses.BatchUpsertContactsResponse
-	require.NoError(t, json.Unmarshal([]byte(partialBatchResponse), &response))
+	response := mocks.APIResponse[responses.BatchUpsertContactsResponse](t, partialBatchResponse)
 	mockClient := &mocks.MockClient{}
-	mockClient.On("BatchUpsertContacts", mock.AnythingOfType("requests.BatchUpsertContactsRequest")).Return(&response, nil)
+	mockClient.On("BatchUpsertContacts", mock.AnythingOfType("requests.BatchUpsertContactsRequest")).Return(response, nil)
 	testutil.InjectClient(t, mockClient)
 }
 

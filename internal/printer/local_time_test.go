@@ -86,7 +86,7 @@ func TestDisplayTimeShowsLocalTimeAndZone(t *testing.T) {
 }
 
 func TestPlainLeavesANilTimeOut(t *testing.T) {
-	member := listMemberFixture()
+	member := addedMemberFixture()
 	var output bytes.Buffer
 	require.NoError(t, testHandler(t, "plain", &output, os.Stderr).HandleSingleListMember(&member, SingleConfig{}))
 	assert.NotContains(t, output.String(), "Unsubscribed At")

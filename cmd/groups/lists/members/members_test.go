@@ -1,9 +1,9 @@
 package members
 
 import (
-	"encoding/json"
 	"strings"
 	"testing"
+	"time"
 
 	"github.com/AhaSend/ahasend-go"
 
@@ -26,6 +26,18 @@ const (
 
 func testMember() *responses.ListContact {
 	return &responses.ListContact{
+		Object:             "list_contact",
+		ListID:             uuid.MustParse(testListID),
+		ContactID:          uuid.MustParse(testContactID),
+		Email:              "person@example.com",
+		SubscriptionStatus: "confirmed",
+	}
+}
+
+// testAddedMember is the membership of testMember as UpsertListContact
+// returns it.
+func testAddedMember() *responses.ListContactAddResult {
+	return &responses.ListContactAddResult{
 		Object:             "list_contact",
 		ListID:             uuid.MustParse(testListID),
 		ContactID:          uuid.MustParse(testContactID),
@@ -144,6 +156,31 @@ func TestAddFileSendsItemsAsWritten(t *testing.T) {
 	mockClient.AssertExpectations(t)
 }
 
+func TestAddFileSendsSubscriptionStatusAndConsent(t *testing.T) {
+	path := testutil.WriteTempFile(t, "members.json", `{"data":[`+
+		`{"email":"a@example.com","subscription_status":"confirmed","consent":{"given_at":"2026-12-01T10:00:00Z",`+
+		`"text":"Yes, send me the news.","page_url":"https://example.com/news","ip":"192.0.2.1"}},`+
+		`{"id":"`+testContactID+`","subscription_status":"unsubscribed"}]}`)
+	contactID := uuid.MustParse(testContactID)
+	expected := requests.BatchAddListContactsRequest{Data: []requests.BatchAddListContactInput{
+		{Email: ahasend.String("a@example.com"), SubscriptionStatus: ahasend.String("confirmed"), Consent: &requests.ListContactConsent{
+			GivenAt: time.Date(2026, time.December, 1, 10, 0, 0, 0, time.UTC),
+			Text:    "Yes, send me the news.",
+			PageURL: ahasend.String("https://example.com/news"),
+			IP:      ahasend.String("192.0.2.1"),
+		}},
+		{ID: &contactID, SubscriptionStatus: ahasend.String("unsubscribed")},
+	}}
+	mockClient := &mocks.MockClient{}
+	mockClient.On("BatchAddListContacts", uuid.MustParse(testListID), expected).
+		Return(&responses.BatchAddListContactsResponse{Object: "list"}, nil)
+	testutil.InjectClient(t, mockClient)
+
+	_, err := testutil.RunPlain(t, NewAddCommand(), testListID, "--file", path)
+	require.NoError(t, err)
+	mockClient.AssertExpectations(t)
+}
+
 // partialAddResponse is a batch add result in which one of three contacts
 // failed.
 const partialAddResponse = `{"object":"list","added":1,"skipped":1,"failed":1,"data":[` +
@@ -152,10 +189,9 @@ const partialAddResponse = `{"object":"list","added":1,"skipped":1,"failed":1,"d
 	`{"position":2,"email":"c@example.com","outcome":"not_found","reason":"contact not found"}]}`
 
 func TestAddPrintsResultAndFailsWhenAContactFailed(t *testing.T) {
-	var response responses.BatchAddListContactsResponse
-	require.NoError(t, json.Unmarshal([]byte(partialAddResponse), &response))
+	response := mocks.APIResponse[responses.BatchAddListContactsResponse](t, partialAddResponse)
 	mockClient := &mocks.MockClient{}
-	mockClient.On("BatchAddListContacts", uuid.MustParse(testListID), mock.Anything).Return(&response, nil)
+	mockClient.On("BatchAddListContacts", uuid.MustParse(testListID), mock.Anything).Return(response, nil)
 	testutil.InjectClient(t, mockClient)
 
 	for _, format := range []string{"plain", "table"} {
@@ -262,6 +298,28 @@ func TestAddValidationHappensBeforeAuthentication(t *testing.T) {
 			message: "batch member at position 0 sets id to null",
 		},
 		{
+			name: "null file subscription status",
+			args: func(t *testing.T) []string {
+				return []string{testListID, "--file", testutil.WriteTempFile(t, "members.json", `{"data":[{"email":"a@example.com","subscription_status":null}]}`)}
+			},
+			message: "batch member at position 0 sets subscription_status to null",
+		},
+		{
+			name: "null file consent",
+			args: func(t *testing.T) []string {
+				return []string{testListID, "--file", testutil.WriteTempFile(t, "members.json", `{"data":[{"email":"a@example.com","consent":null}]}`)}
+			},
+			message: "batch member at position 0 sets consent to null",
+		},
+		{
+			name: "unknown consent field",
+			args: func(t *testing.T) []string {
+				return []string{testListID, "--file", testutil.WriteTempFile(t, "members.json",
+					`{"data":[{"email":"a@example.com","consent":{"given_at":"2026-12-01T10:00:00Z","text":"x","user_agent":"y"}}]}`)}
+			},
+			message: `batch member at position 0 is invalid: unknown field "user_agent"`,
+		},
+		{
 			name:    "bad contact ID",
 			args:    func(*testing.T) []string { return []string{testListID, "--contact-id", "nope"} },
 			message: `invalid contact ID value "nope": not a UUID`,
@@ -317,7 +375,7 @@ func TestAddValidationHappensBeforeAuthentication(t *testing.T) {
 func TestSetWithoutFlagSendsEmptyRequest(t *testing.T) {
 	mockClient := &mocks.MockClient{}
 	mockClient.On("UpsertListContact", uuid.MustParse(testListID), "person@example.com", requests.UpsertListContactRequest{}).
-		Return(testMember(), nil)
+		Return(testAddedMember(), nil)
 	testutil.InjectClient(t, mockClient)
 
 	output, err := testutil.RunPlain(t, NewSetCommand(), testListID, "person@example.com")
@@ -330,7 +388,7 @@ func TestSetSendsSubscriptionStatus(t *testing.T) {
 	mockClient := &mocks.MockClient{}
 	mockClient.On("UpsertListContact", uuid.MustParse(testListID), "person@example.com",
 		requests.UpsertListContactRequest{SubscriptionStatus: ahasend.String("unsubscribed")}).
-		Return(testMember(), nil)
+		Return(testAddedMember(), nil)
 	testutil.InjectClient(t, mockClient)
 
 	_, err := testutil.RunPlain(t, NewSetCommand(), testListID, "person@example.com", "--subscription-status", "unsubscribed")

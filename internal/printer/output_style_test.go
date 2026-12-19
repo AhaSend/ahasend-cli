@@ -115,13 +115,13 @@ func styleDeliveryTimes() *responses.DeliveryTimeStatisticsResponse {
 func styleEmailStats(byDomain bool) *responses.EmailStatisticsResponse {
 	counts := responses.EmailStatisticsTotals{
 		ReceptionCount: 9, DeliveredCount: 8, BouncedCount: 1, SuppressedCount: 2,
-		ComplainedCount: 1, DeferredCount: 3, OpenedCount: 5, ClickedCount: 4,
+		ComplainedCount: 1, UnsubscribedCount: 6, DeferredCount: 3, OpenedCount: 5, ClickedCount: 4,
 	}
 	stats := &responses.EmailStatisticsResponse{
 		Object: "email_statistics", FromTime: styleTime, ToTime: styleTime.Add(2 * time.Hour), GroupBy: "hour",
 		Totals: responses.EmailStatisticsTotals{
 			ReceptionCount: 18, DeliveredCount: 16, BouncedCount: 2, SuppressedCount: 4,
-			ComplainedCount: 2, DeferredCount: 6, OpenedCount: 10, ClickedCount: 8,
+			ComplainedCount: 2, UnsubscribedCount: 12, DeferredCount: 6, OpenedCount: 10, ClickedCount: 8,
 		},
 	}
 	if !byDomain {

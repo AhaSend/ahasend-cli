@@ -62,6 +62,22 @@ func fixedListMember() *responses.ListContact {
 	}
 }
 
+// fixedAddedMember is the membership of fixedListMember as
+// UpsertListContact returns it.
+func fixedAddedMember() *responses.ListContactAddResult {
+	member := fixedListMember()
+	return &responses.ListContactAddResult{
+		Object:             member.Object,
+		ListID:             member.ListID,
+		ContactID:          member.ContactID,
+		Email:              member.Email,
+		SubscriptionStatus: member.SubscriptionStatus,
+		SubscribedAt:       member.SubscribedAt,
+		CreatedAt:          member.CreatedAt,
+		UpdatedAt:          member.UpdatedAt,
+	}
+}
+
 func fixedListMembersPage() *responses.PaginatedListContactsResponse {
 	member := fixedListMember()
 	member.Contact = fixedContact()
@@ -126,7 +142,7 @@ func (suite *ListsIntegrationTestSuite) TestMembersWorkflow() {
 	suite.mockClient.On("GetListContacts", listID, requests.GetListContactsParams{IncludeContacts: &include}).
 		Return(fixedListMembersPage(), nil)
 	suite.mockClient.On("UpsertListContact", listID, email, requests.UpsertListContactRequest{SubscriptionStatus: &unsubscribed}).
-		Return(fixedListMember(), nil)
+		Return(fixedAddedMember(), nil)
 	suite.mockClient.On("DeleteListContact", listID, email).
 		Return(&common.SuccessResponse{Message: "Contact removed from list"}, nil)
 	testutil.InjectClient(suite.T(), suite.mockClient)

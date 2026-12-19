@@ -37,16 +37,19 @@ counts are not limited to the account's message metadata retention period.
 
 Each period shows how many messages were received (accepted by AhaSend,
 inbound mail included), delivered, bounced and suppressed, how many spam
-complaints came in, and how many temporary delivery failures (deferred),
-opens and clicks there were. Deferred, opened and clicked count events, so
-one message can add more than one; stats deliverability counts messages, so
-its numbers differ. Opens and clicks are not fully accurate: AhaSend makes a
-reasonable effort to filter out bots and scanners.
+complaints came in, how many recipients unsubscribed through the unsubscribe
+link of an email or their mail program's unsubscribe button, and how many
+temporary delivery failures (deferred), opens and clicks there were.
+Unsubscribed counts a recipient once for each email. Deferred, opened and
+clicked count events, so one message can add more than one; stats
+deliverability counts messages, so its numbers differ. Opens and clicks are
+not fully accurate: AhaSend makes a reasonable effort to filter out bots and
+scanners.
 
-The counts cover transactional, campaign and inbound mail; inbound mail
-counts under the domain that received it. Sandbox mail is not counted.
-Deleted domains are included. Without --sender-domain the counts cover every
-domain the API key can read.
+The counts cover transactional, campaign, automation and inbound mail;
+inbound mail counts under the domain that received it. Sandbox mail is not
+counted. Deleted domains are included. Without --sender-domain the counts
+cover every domain the API key can read.
 
 Periods are in UTC, and weeks start on Monday. The range includes --from-time
 and excludes --to-time, and the API rounds it out to whole periods. Without

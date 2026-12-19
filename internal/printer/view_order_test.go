@@ -84,7 +84,7 @@ func TestSingleViewsShowTheirFieldsInOneOrder(t *testing.T) {
 	message.DeliveryAttempts = []responses.DeliveryEvent{{Time: styleTime, Status: "delivered", Log: "250 OK"}}
 	credential, subAccount := styleSMTP(), styleSubAccount()
 	version := templateVersionDetailFixture()
-	contact, list, member := contactFixture(), listFixture(), listMemberFixture()
+	contact, list, member := contactFixture(), listFixture(), addedMemberFixture()
 	segment, segmentDetail := segmentFixture(), segmentDetailFixture()
 	template, campaign, campaignTemplate := templateFixture(), campaignFixture(), campaignTemplateFixture()
 	simpleTemplate, simpleCampaign := simpleTemplateFixture(), simpleCampaignFixture()
