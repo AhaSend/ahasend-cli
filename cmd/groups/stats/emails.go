@@ -40,11 +40,11 @@ inbound mail included), delivered, bounced and suppressed, how many spam
 complaints came in, how many recipients unsubscribed through the unsubscribe
 link of an email or their mail program's unsubscribe button, and how many
 temporary delivery failures (deferred), opens and clicks there were.
-Unsubscribed counts a recipient once for each email. Deferred, opened and
-clicked count events, so one message can add more than one; stats
-deliverability counts messages, so its numbers differ. Opens and clicks are
-not fully accurate: AhaSend makes a reasonable effort to filter out bots and
-scanners.
+Unsubscribed counts a recipient once for each email, unless they subscribe
+again and unsubscribe again. Deferred, opened and clicked count events, so
+one message can add more than one; stats deliverability counts messages, so
+its numbers differ. Opens and clicks are not fully accurate: AhaSend makes a
+reasonable effort to filter out bots and scanners.
 
 The counts cover transactional, campaign, automation and inbound mail;
 inbound mail counts under the domain that received it. Sandbox mail is not

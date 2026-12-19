@@ -16,11 +16,11 @@ and the project uses [Semantic Versioning](https://semver.org/).
 
 - [`stats emails`](USAGE.mdx#ahasend-stats-emails) shows how many
   recipients unsubscribed through the unsubscribe link of an email or their
-  mail program's unsubscribe button, once for each email: an Unsubscribed
-  column in table output and an `Unsubscribed:` line in plain output, after
-  the complaints, and `unsubscribed_count` in JSON output, the API's
-  response. Unsubscribes from before AhaSend counted them are not in the
-  counts.
+  mail program's unsubscribe button, once for each email unless they
+  subscribe again and unsubscribe again: an Unsubscribed column in table
+  output and an `Unsubscribed:` line in plain output, after the complaints,
+  and `unsubscribed_count` in JSON output, the API's response. Unsubscribes
+  from before AhaSend counted them are not in the counts.
 - The file items of
   [`lists members add --file`](USAGE.mdx#ahasend-lists-members-add) take
   `subscription_status`, the status of a new member, and `consent`, your own
