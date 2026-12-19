@@ -29,6 +29,22 @@ func listMemberFixture() responses.ListContact {
 	}
 }
 
+// addedMemberFixture returns the membership of listMemberFixture as
+// UpsertListContact returns it, the result lists members set shows.
+func addedMemberFixture() responses.ListContactAddResult {
+	member := listMemberFixture()
+	return responses.ListContactAddResult{
+		Object:             member.Object,
+		ListID:             member.ListID,
+		ContactID:          member.ContactID,
+		Email:              member.Email,
+		SubscriptionStatus: member.SubscriptionStatus,
+		SubscribedAt:       member.SubscribedAt,
+		CreatedAt:          member.CreatedAt,
+		UpdatedAt:          member.UpdatedAt,
+	}
+}
+
 // embeddedMembersFixture returns a page whose first member embeds its list
 // and contact, and whose second embeds nothing.
 func embeddedMembersFixture() *responses.PaginatedListContactsResponse {
@@ -73,13 +89,12 @@ func TestListMemberJSONDecodesIntoSDKTypes(t *testing.T) {
 		assert.Equal(t, *embeddedMembersFixture(), decoded)
 	})
 	t.Run("single", func(t *testing.T) {
-		member := listMemberFixture()
+		member := addedMemberFixture()
 		var output bytes.Buffer
 		require.NoError(t, testHandler(t, "json", &output, os.Stderr).HandleSingleListMember(&member, SingleConfig{}))
-		var decoded responses.ListContact
+		var decoded responses.ListContactAddResult
 		require.NoError(t, json.Unmarshal(output.Bytes(), &decoded))
 		assert.Equal(t, member, decoded)
-		assert.NotContains(t, output.String(), `"list"`, "an unset embedded list is left out")
 	})
 	t.Run("batch", func(t *testing.T) {
 		var output bytes.Buffer
@@ -125,7 +140,7 @@ func TestListMemberShowingLineNamesTheItemsTheCommandGives(t *testing.T) {
 // contact, so neither the list name nor the contact's names are shown.
 func TestListMemberDetailShowsEveryRowInTableAndSetFieldsInPlain(t *testing.T) {
 	useLocalTimeZone(t)
-	member := listMemberFixture()
+	member := addedMemberFixture()
 	var plain, table bytes.Buffer
 	require.NoError(t, testHandler(t, "plain", &plain, os.Stderr).HandleSingleListMember(&member, SingleConfig{SuccessMessage: "Member"}))
 	require.NoError(t, testHandler(t, "table", &table, os.Stderr).HandleSingleListMember(&member, SingleConfig{SuccessMessage: "Member"}))
@@ -145,6 +160,30 @@ func TestListMemberDetailShowsEveryRowInTableAndSetFieldsInPlain(t *testing.T) {
 		{"Created", "2026-09-10 10:30:00 UTC+2"},
 		{"Updated", "2026-09-10 10:30:00 UTC+2"},
 	}, tableCells(table.String()))
+}
+
+// TestListMemberDetailShowsTheUnsubscribeTimeOfAnUpsert checks that the
+// views of the membership lists members set writes keep every field of the
+// upsert result, the unsubscribe time included.
+func TestListMemberDetailShowsTheUnsubscribeTimeOfAnUpsert(t *testing.T) {
+	useLocalTimeZone(t)
+	unsubscribedAt := time.Date(2026, time.September, 11, 8, 30, 0, 0, time.UTC)
+	member := addedMemberFixture()
+	member.SubscriptionStatus = "unsubscribed"
+	member.UnsubscribedAt = &unsubscribedAt
+	expected := listMemberFixture()
+	expected.SubscriptionStatus = "unsubscribed"
+	expected.UnsubscribedAt = &unsubscribedAt
+	assert.Equal(t, &expected, upsertedMembership(&member))
+
+	render := func(h ResponseHandler) error {
+		return h.HandleSingleListMember(&member, SingleConfig{SuccessMessage: "Member"})
+	}
+	assert.Contains(t, renderWith(t, "plain", render), "\nUnsubscribed At: 2026-09-11 10:30:00 UTC+2\n")
+	assert.Contains(t, tableCells(renderWith(t, "table", render)), []string{"Unsubscribed At", "2026-09-11 10:30:00 UTC+2"})
+	_, rows := readCSV(t, renderWith(t, "csv", render))
+	require.Len(t, rows, 1)
+	assert.Equal(t, "2026-09-11T08:30:00Z", rows[0]["unsubscribed_at"])
 }
 
 func TestListMemberTableKeepsColumnsNothingEmbeds(t *testing.T) {
@@ -188,7 +227,7 @@ func TestListMemberCSVHasTheSameColumnsForEveryRow(t *testing.T) {
 func TestListMemberSingleRendersInEveryFormat(t *testing.T) {
 	for _, format := range GetSupportedFormats() {
 		t.Run(format, func(t *testing.T) {
-			member := listMemberFixture()
+			member := addedMemberFixture()
 			var output bytes.Buffer
 			require.NoError(t, testHandler(t, format, &output, os.Stderr).HandleSingleListMember(&member, SingleConfig{SuccessMessage: "Member"}))
 			assert.Contains(t, output.String(), "person@example.com")

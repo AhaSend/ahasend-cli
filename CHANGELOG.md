@@ -7,6 +7,28 @@ and the project uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Breaking changes
+
+- The CSV output of `stats emails` has the column `unsubscribed_count` after
+  `complained_count`.
+
+### Added
+
+- [`stats emails`](USAGE.mdx#ahasend-stats-emails) shows how many
+  recipients unsubscribed through the unsubscribe link of an email or their
+  mail program's unsubscribe button, once for each email unless they
+  subscribe again and unsubscribe again: an Unsubscribed column in table
+  output and an `Unsubscribed:` line in plain output, after the complaints,
+  and `unsubscribed_count` in JSON output, the API's response. Unsubscribes
+  from before AhaSend counted them are not in the counts.
+- The file items of
+  [`lists members add --file`](USAGE.mdx#ahasend-lists-members-add) take
+  `subscription_status`, the status of a new member, and `consent`, your own
+  proof that the person agreed, and those of
+  [`contacts batch`](USAGE.mdx#ahasend-contacts-batch) take `external_id`,
+  your own ID for the contact, and `language`, the contact's language; `""`
+  removes either. These fields used to be refused as unknown.
+
 ## [0.6.0] - 2026-11-20
 
 This release makes `webhooks listen` and `routes listen` delete their

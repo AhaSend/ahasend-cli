@@ -1776,11 +1776,13 @@ not read, and fails with
 }
 ```
 
-- Items may hold only contact fields; an unknown field is rejected before the
-  request is sent.
-- A field set to `null` is rejected, because it would change nothing; leave the
-  field out to keep its value. Inside `attributes`, `null` removes that
-  attribute.
+- Items may hold only contact fields: `email`, `external_id`, `first_name`,
+  `last_name`, `language`, `status`, `status_reason`, `unsubscribed` and
+  `attributes`; an unknown field is rejected before the request is sent.
+- `external_id` is your own ID for the contact, and `language` its language,
+  such as `de`; `""` removes either.
+- A field set to `null` is rejected; leave the field out instead. Inside
+  `attributes`, `null` removes that attribute.
 
 The API reports each item's outcome. The command prints the whole result: the
 created, updated and failed counts, then each item's position (its index in
@@ -2014,13 +2016,22 @@ by email or by ID; a CSV file is not read, and fails as
 {
   "data": [
     {"email": "a@example.com"},
-    {"id": "<contact-id>"}
+    {"id": "<contact-id>"},
+    {"email": "c@example.com", "subscription_status": "confirmed",
+     "consent": {"given_at": "2026-12-01T10:00:00Z", "text": "Yes, send me the news."}}
   ]
 }
 ```
 
-An unknown field, a field set to `null`, or an `id` that is not a UUID is
-rejected before the request is sent.
+An item can also hold `subscription_status`, the status of a new member:
+`confirmed`, `unconfirmed` or `unsubscribed`. Beside the status `confirmed`,
+`consent` is your own proof that the person agreed, with `given_at`, an
+RFC 3339 time, `text`, and the optional `page_url` and `ip`. On a double
+opt-in list, a member that becomes unconfirmed, with no status or with
+`unconfirmed`, gets the list's confirmation email.
+
+An unknown field, a field of an item set to `null`, or an `id` that is not a
+UUID is rejected before the request is sent.
 
 The API reports each item's outcome: contacts already on the list are skipped,
 and unknown or invalid ones fail with a reason. The command prints the whole
@@ -2046,10 +2057,12 @@ ahasend lists members set <list-id> person@example.com --subscription-status uns
 - `--subscription-status`: Membership status to write: `confirmed`,
   `unconfirmed` or `unsubscribed`
 
-Without `--subscription-status` a new member is confirmed and an existing one
-keeps its status. A complained membership cannot be changed. The output shows
-the membership the API wrote: the email, contact ID, list ID, status, and
-the subscribe, unsubscribe, created and updated times.
+Without `--subscription-status` a new member of a single opt-in list is
+confirmed, and an existing one keeps its status. On a double opt-in list, a
+member that becomes unconfirmed, with no status or with `unconfirmed`, gets
+the list's confirmation email. A complained membership cannot be changed. The
+output shows the membership the API wrote: the email, contact ID, list ID,
+status, and the subscribe, unsubscribe, created and updated times.
 
 #### `ahasend lists members remove`
 
@@ -3847,8 +3860,8 @@ Webhooks deliver event notifications from AhaSend to your endpoint. The
 | `suppressed` | `message.suppressed` | Email suppressed |
 | `opened` | `message.opened` | Email opened by recipient |
 | `clicked` | `message.clicked` | Link clicked in email |
-| `unsubscribed` | `message.unsubscribed` | Recipient unsubscribed through a campaign email |
-| `complained` | `message.complained` | Campaign email reported as spam |
+| `unsubscribed` | `message.unsubscribed` | Recipient unsubscribed through a transactional, campaign or automation email |
+| `complained` | `message.complained` | Transactional, campaign or automation email reported as spam |
 | `suppression_created` | `suppression.created` | New suppression added |
 | `suppression_deleted` | `suppression.deleted` | Suppression deleted |
 | `dns_error` | `domain.dns_error` | DNS configuration error for a domain |
@@ -3860,7 +3873,7 @@ Webhooks deliver event notifications from AhaSend to your endpoint. The
 | `contact_removed_from_list` | `contact.removed_from_list` | Contact removed from a list |
 | `contact_subscribed` | `contact.subscribed` | Contact's list subscription confirmed, or its unsubscribe from all lists cleared |
 | `contact_unsubscribed` | `contact.unsubscribed` | Contact unsubscribed from a list, or from all lists |
-| `contact_complained` | `contact.complained` | Contact reported a campaign email as spam |
+| `contact_complained` | `contact.complained` | Contact reported a campaign or automation email as spam |
 
 The last eight are the contact events. They need an account with the
 marketing features and an API key with the `contacts:read` scope, and
@@ -3873,6 +3886,9 @@ names no event. On `webhooks create`,
 contact events, the 14 events any account can use, and
 `--all-contact-events` selects the eight contact events. The two can be used
 together, and neither with `--events`.
+
+The message events of an automation's email carry its `automation_id` and
+`step_id`; test emails and test runs carry neither.
 
 A webhook's origins pick whose changes its contact and suppression events
 report: `recipient` (the contact or recipient, through an unsubscribe or a
@@ -4984,13 +5000,17 @@ ahasend stats emails --from-time 90d --group-by week --sender-domain example.com
 
 Each period shows how many messages were received (accepted by AhaSend,
 inbound mail included), delivered, bounced and suppressed, how many spam
-complaints came in, and how many temporary delivery failures (deferred),
-opens and clicks there were. Deferred, opened and clicked count events, so
+complaints came in, how many recipients unsubscribed through the unsubscribe
+link of an email or their mail program's unsubscribe button, and how many
+temporary delivery failures (deferred), opens and clicks there were.
+Unsubscribed counts a recipient once for each email, unless they subscribe
+again and unsubscribe again. Deferred, opened and clicked count events, so
 one message can add more than one; `stats deliverability` counts messages,
-so its numbers differ. Opens and clicks are not fully accurate: AhaSend makes
-a reasonable effort to filter out bots and scanners. The counts cover
-transactional, campaign and inbound mail, with inbound mail under the domain
-that received it, and include deleted domains. Sandbox mail is not counted.
+so its numbers differ. Opens and clicks are not fully accurate: AhaSend
+makes a reasonable effort to filter out bots and scanners. The counts cover
+transactional, campaign, automation and inbound mail, with inbound mail
+under the domain that received it, and include deleted domains. Sandbox
+mail is not counted.
 
 Periods are in UTC, and weeks start on Monday. The range includes
 `--from-time` and excludes `--to-time`, and the API rounds it out to whole

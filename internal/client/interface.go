@@ -113,7 +113,7 @@ type AhaSendClient interface {
 	DeleteList(listID uuid.UUID) (*common.SuccessResponse, error)
 	GetListContacts(listID uuid.UUID, params requests.GetListContactsParams) (*responses.PaginatedListContactsResponse, error)
 	BatchAddListContacts(listID uuid.UUID, req requests.BatchAddListContactsRequest, opts ...api.RequestOption) (*responses.BatchAddListContactsResponse, error)
-	UpsertListContact(listID uuid.UUID, idOrEmail string, req requests.UpsertListContactRequest) (*responses.ListContact, error)
+	UpsertListContact(listID uuid.UUID, idOrEmail string, req requests.UpsertListContactRequest) (*responses.ListContactAddResult, error)
 	DeleteListContact(listID uuid.UUID, idOrEmail string) (*common.SuccessResponse, error)
 	GetContactLists(idOrEmail string, params requests.GetContactListsParams) (*responses.PaginatedListContactsResponse, error)
 

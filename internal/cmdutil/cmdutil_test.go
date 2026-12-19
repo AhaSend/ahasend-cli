@@ -1054,6 +1054,41 @@ func TestDecodeJSON_NamesAFieldInAnArrayWithoutItsIndex(t *testing.T) {
 	assertValidationError(t, err, "--input is invalid: items.name must be a string")
 }
 
+// TestDecodeDataItem_NamesTheTimeFormat checks that a time that is not an
+// RFC 3339 time is refused with the format it needs, not Go's layout.
+func TestDecodeDataItem_NamesTheTimeFormat(t *testing.T) {
+	var item struct {
+		Consent struct {
+			GivenAt time.Time `json:"given_at"`
+		} `json:"consent"`
+	}
+	err := decodeDataItem([]byte(`{"consent":{"given_at":"2026-12-01 10:00:00"}}`), 0, "item", &item)
+	assertValidationError(t, err,
+		`batch item at position 0 is invalid: "2026-12-01 10:00:00" is not an RFC 3339 time, such as 2026-12-01T10:00:00Z`)
+	assert.NotContains(t, err.Error(), "2006-01-02")
+}
+
+func TestDecodeDataItem_NamesTheTimeTypeOfAValueThatIsNotAString(t *testing.T) {
+	for _, value := range []string{`1764583200`, `{}`} {
+		t.Run(value, func(t *testing.T) {
+			var item struct {
+				Consent struct {
+					GivenAt time.Time `json:"given_at"`
+				} `json:"consent"`
+			}
+			err := decodeDataItem([]byte(`{"consent":{"given_at":`+value+`}}`), 0, "item", &item)
+			assertValidationError(t, err,
+				"batch item at position 0 is invalid: consent.given_at must be an RFC 3339 time string, such as 2026-12-01T10:00:00Z")
+		})
+	}
+}
+
+func TestDecodeDataItem_NamesAStringForAUUIDThatIsNotAString(t *testing.T) {
+	var item requests.BatchAddListContactInput
+	err := decodeDataItem([]byte(`{"id":5}`), 0, "item", &item)
+	assertValidationError(t, err, "batch item at position 0 is invalid: id must be a string")
+}
+
 func TestDecodeDataItem_KeepsNestedNull(t *testing.T) {
 	var item testDataItem
 	require.NoError(t, decodeDataItem([]byte(`{"email":"a@example.com","score":{"old":null}}`), 0, "item", &item))

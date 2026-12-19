@@ -97,7 +97,7 @@ type ResponseHandler interface {
 	// List member responses
 	HandleListMemberList(response *responses.PaginatedListContactsResponse, config ListConfig) error
 	HandleContactMembershipList(response *responses.PaginatedListContactsResponse, config ListConfig) error
-	HandleSingleListMember(member *responses.ListContact, config SingleConfig) error
+	HandleSingleListMember(member *responses.ListContactAddResult, config SingleConfig) error
 	HandleBatchListMembers(response *responses.BatchAddListContactsResponse, config SingleConfig) error
 
 	// Segment responses

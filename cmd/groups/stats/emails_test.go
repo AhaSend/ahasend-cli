@@ -26,7 +26,8 @@ const emailsToTime = "2026-10-01T00:00:00Z"
 func emailsBody(toTime, rows, pagination string) string {
 	return `{"object":"email_statistics","from_time":"2026-08-01T00:00:00Z","to_time":"` + toTime + `",` +
 		`"group_by":"month","breakdown":"domain","totals":{"reception_count":30,"delivered_count":27,"bounced_count":2,` +
-		`"suppressed_count":1,"complained_count":1,"deferred_count":4,"opened_count":9,"clicked_count":3},` +
+		`"suppressed_count":1,"complained_count":1,"unsubscribed_count":2,"deferred_count":4,"opened_count":9,` +
+		`"clicked_count":3},` +
 		`"data":[` + rows + `],"pagination":` + pagination + `}`
 }
 
@@ -35,7 +36,8 @@ func emailsBody(toTime, rows, pagination string) string {
 func emailsRow(domain string, reception int) string {
 	return fmt.Sprintf(`{"from_timestamp":"2026-08-01T00:00:00Z","to_timestamp":"2026-09-01T00:00:00Z",`+
 		`"sender_domain":%q,"reception_count":%d,"delivered_count":5,"bounced_count":1,"suppressed_count":0,`+
-		`"complained_count":0,"deferred_count":2,"opened_count":4,"clicked_count":1}`, domain, reception)
+		`"complained_count":0,"unsubscribed_count":3,"deferred_count":2,"opened_count":4,"clicked_count":1}`,
+		domain, reception)
 }
 
 // emailsPages makes the mock answer the first page of a breakdown with
@@ -127,13 +129,16 @@ func TestEmailsHasNoPageFlags(t *testing.T) {
 // pages and checks that each format shows the rows of both pages.
 func TestEmailsBreakdownOfTwoPagesShowsTheRowsOfBoth(t *testing.T) {
 	want := map[string][]string{
-		"table": {"SENDER DOMAIN", "│ a.example.com │ 10 ", "│ b.example.com │ 20 "},
-		"plain": {"  Sender Domain: a.example.com\n  Reception: 10\n", "  Sender Domain: b.example.com\n  Reception: 20\n"},
-		"csv": {
-			"2026-08-01T00:00:00Z,2026-09-01T00:00:00Z,a.example.com,10,5,1,0,0,2,4,1\n",
-			"2026-08-01T00:00:00Z,2026-09-01T00:00:00Z,b.example.com,20,5,1,0,0,2,4,1\n",
+		"table": {"SENDER DOMAIN", "│ a.example.com │ 10 ", "│ b.example.com │ 20 ", "│ UNSUBSCRIBED │"},
+		"plain": {
+			"  Sender Domain: a.example.com\n  Reception: 10\n", "  Sender Domain: b.example.com\n  Reception: 20\n",
+			"  Unsubscribed: 3\n",
 		},
-		"json": {`"sender_domain": "a.example.com"`, `"sender_domain": "b.example.com"`},
+		"csv": {
+			"2026-08-01T00:00:00Z,2026-09-01T00:00:00Z,a.example.com,10,5,1,0,0,3,2,4,1\n",
+			"2026-08-01T00:00:00Z,2026-09-01T00:00:00Z,b.example.com,20,5,1,0,0,3,2,4,1\n",
+		},
+		"json": {`"sender_domain": "a.example.com"`, `"sender_domain": "b.example.com"`, `"unsubscribed_count": 3`},
 	}
 	for format, texts := range want {
 		t.Run(format, func(t *testing.T) {
@@ -163,7 +168,7 @@ func TestEmailsCSVHasNoTotals(t *testing.T) {
 	require.NoError(t, err)
 	lines := strings.Split(strings.TrimSuffix(stdout, "\n"), "\n")
 	assert.Equal(t, "from_timestamp,to_timestamp,sender_domain,reception_count,delivered_count,bounced_count,"+
-		"suppressed_count,complained_count,deferred_count,opened_count,clicked_count", lines[0])
+		"suppressed_count,complained_count,unsubscribed_count,deferred_count,opened_count,clicked_count", lines[0])
 	assert.Len(t, lines, 3, "a header and one line per row")
 }
 
@@ -182,6 +187,7 @@ func TestEmailsBreakdownJSONIsOneResponseWithEveryRow(t *testing.T) {
 	var merged map[string]any
 	require.NoError(t, json.Unmarshal([]byte(stdout), &merged))
 	assert.Equal(t, float64(30), merged["totals"].(map[string]any)["reception_count"])
+	assert.Equal(t, float64(2), merged["totals"].(map[string]any)["unsubscribed_count"])
 	assert.Equal(t, map[string]any{"has_more": false}, merged["pagination"])
 }
 

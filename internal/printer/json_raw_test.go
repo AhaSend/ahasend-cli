@@ -180,7 +180,7 @@ func TestJSONHandlersPrintRecordedAPIBody(t *testing.T) {
 			return h.HandleListMemberList(recorded[responses.PaginatedListContactsResponse](), ListConfig{})
 		}},
 		{"single list member", func(h ResponseHandler) error {
-			return h.HandleSingleListMember(recorded[responses.ListContact](), SingleConfig{})
+			return h.HandleSingleListMember(recorded[responses.ListContactAddResult](), SingleConfig{})
 		}},
 		{"batch list members", func(h ResponseHandler) error {
 			return h.HandleBatchListMembers(recorded[responses.BatchAddListContactsResponse](), SingleConfig{})

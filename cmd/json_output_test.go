@@ -225,7 +225,7 @@ func TestJSONOutputIsTheRawAPIResponse(t *testing.T) {
 		{"lists members list", []string{"lists", "members", "list", rawTestID},
 			[]apiCall{returns[responses.PaginatedListContactsResponse]("GetListContacts", rawListBody)}, rawListBody},
 		{"lists members set", []string{"lists", "members", "set", rawTestID, "user@example.com", "--subscription-status", "confirmed"},
-			[]apiCall{returns[responses.ListContact]("UpsertListContact", rawObjectBody)}, rawObjectBody},
+			[]apiCall{returns[responses.ListContactAddResult]("UpsertListContact", rawObjectBody)}, rawObjectBody},
 		{"lists members remove", []string{"lists", "members", "remove", rawTestID, "user@example.com", "--force"},
 			[]apiCall{returns[common.SuccessResponse]("DeleteListContact", rawMessageBody)}, rawMessageBody},
 

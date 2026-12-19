@@ -115,7 +115,7 @@ var csvViews = []csvView{
 	{[]string{"lists", "members", "list", rawTestID}, returns[responses.PaginatedListContactsResponse]("GetListContacts", csvListBody),
 		"email,contact_id,first_name,last_name,list_id,subscription_status,subscribed_at,unsubscribed_at,created_at,updated_at"},
 	{[]string{"lists", "members", "set", rawTestID, "user@example.com", "--subscription-status", "confirmed"},
-		returns[responses.ListContact]("UpsertListContact", csvItemBody),
+		returns[responses.ListContactAddResult]("UpsertListContact", csvItemBody),
 		"email,contact_id,list_id,subscription_status,subscribed_at,unsubscribed_at,created_at,updated_at"},
 	{[]string{"lists", "members", "add", rawTestID, "--email", "user@example.com"},
 		returns[responses.BatchAddListContactsResponse]("BatchAddListContacts", csvListBody),
@@ -287,7 +287,7 @@ func TestCSVListsWriteTheHeaderForAnEmptyPage(t *testing.T) {
 		{[]string{"stats", "delivery-time"}, "GetDeliveryTimeStatistics", &responses.DeliveryTimeStatisticsResponse{},
 			"from_timestamp,to_timestamp,delivered_count,avg_delivery_time,recipient_domain,domain_delivered_count,domain_delivery_time"},
 		{[]string{"stats", "emails"}, "GetEmailStatistics", &responses.EmailStatisticsResponse{},
-			"from_timestamp,to_timestamp,sender_domain,reception_count,delivered_count,bounced_count,suppressed_count,complained_count,deferred_count,opened_count,clicked_count"},
+			"from_timestamp,to_timestamp,sender_domain,reception_count,delivered_count,bounced_count,suppressed_count,complained_count,unsubscribed_count,deferred_count,opened_count,clicked_count"},
 	}
 	for _, view := range csvViews {
 		full := reflect.TypeOf(view.call.result(t)).Elem()

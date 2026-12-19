@@ -63,7 +63,7 @@ func (h *jsonHandler) HandleContactMembershipList(response *responses.PaginatedL
 	return h.printAPIResponse(response)
 }
 
-func (h *jsonHandler) HandleSingleListMember(member *responses.ListContact, config SingleConfig) error {
+func (h *jsonHandler) HandleSingleListMember(member *responses.ListContactAddResult, config SingleConfig) error {
 	return h.printAPIResponse(member)
 }
 
@@ -84,14 +84,14 @@ func (h *tableHandler) writeMembershipList(response *responses.PaginatedListCont
 	return writeTableList(h, config, listMembersPage(response), config.ItemName, columns, listMemberHeaders, listMemberDisplayFields)
 }
 
-func (h *tableHandler) HandleSingleListMember(member *responses.ListContact, config SingleConfig) error {
+func (h *tableHandler) HandleSingleListMember(member *responses.ListContactAddResult, config SingleConfig) error {
 	if member == nil {
 		return h.HandleEmpty(config.EmptyMessage)
 	}
 	if _, err := fmt.Fprintf(h.writer, "%s\n\n", config.SuccessMessage); err != nil {
 		return err
 	}
-	h.renderFieldTable(fieldRows(membershipFields, listMemberHeaders, listMemberDisplayFields(member)))
+	h.renderFieldTable(fieldRows(membershipFields, listMemberHeaders, listMemberDisplayFields(upsertedMembership(member))))
 	return nil
 }
 
@@ -127,14 +127,14 @@ func (h *plainHandler) writeMembershipList(response *responses.PaginatedListCont
 	})
 }
 
-func (h *plainHandler) HandleSingleListMember(member *responses.ListContact, config SingleConfig) error {
+func (h *plainHandler) HandleSingleListMember(member *responses.ListContactAddResult, config SingleConfig) error {
 	if member == nil {
 		return h.HandleEmpty(config.EmptyMessage)
 	}
 	if _, err := fmt.Fprintln(h.writer, config.SuccessMessage); err != nil {
 		return err
 	}
-	return writeLabelLines(h.writer, "", fieldRows(membershipFields, listMemberHeaders, listMemberDisplayFields(member)))
+	return writeLabelLines(h.writer, "", fieldRows(membershipFields, listMemberHeaders, listMemberDisplayFields(upsertedMembership(member))))
 }
 
 func (h *plainHandler) HandleBatchListMembers(response *responses.BatchAddListContactsResponse, config SingleConfig) error {
@@ -167,11 +167,11 @@ func (h *csvHandler) writeMembershipList(response *responses.PaginatedListContac
 	return writeCSVList(h, listMembersPage(response), fields, listMemberCSVFields)
 }
 
-func (h *csvHandler) HandleSingleListMember(member *responses.ListContact, config SingleConfig) error {
+func (h *csvHandler) HandleSingleListMember(member *responses.ListContactAddResult, config SingleConfig) error {
 	if member == nil {
 		return nil
 	}
-	return h.writeFieldMaps(membershipFields, listMemberCSVFields(member))
+	return h.writeFieldMaps(membershipFields, listMemberCSVFields(upsertedMembership(member)))
 }
 
 func (h *csvHandler) HandleBatchListMembers(response *responses.BatchAddListContactsResponse, config SingleConfig) error {
@@ -219,6 +219,23 @@ func listMemberDisplayFields(member *responses.ListContact) map[string]string {
 		values["last_name"] = member.Contact.LastName
 	}
 	return values
+}
+
+// upsertedMembership returns the membership of an UpsertListContact result,
+// which the views of a membership show. The result embeds neither the list
+// nor the contact.
+func upsertedMembership(result *responses.ListContactAddResult) *responses.ListContact {
+	return &responses.ListContact{
+		Object:             result.Object,
+		ListID:             result.ListID,
+		ContactID:          result.ContactID,
+		Email:              result.Email,
+		SubscriptionStatus: result.SubscriptionStatus,
+		SubscribedAt:       result.SubscribedAt,
+		UnsubscribedAt:     result.UnsubscribedAt,
+		CreatedAt:          result.CreatedAt,
+		UpdatedAt:          result.UpdatedAt,
+	}
 }
 
 // listMemberBatchRow returns a batch result's position, email, contact ID,

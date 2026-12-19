@@ -763,7 +763,7 @@ func (c *Client) BatchAddListContacts(listID uuid.UUID, req requests.BatchAddLis
 }
 
 // UpsertListContact adds a contact to a list or updates its membership
-func (c *Client) UpsertListContact(listID uuid.UUID, idOrEmail string, req requests.UpsertListContactRequest) (*responses.ListContact, error) {
+func (c *Client) UpsertListContact(listID uuid.UUID, idOrEmail string, req requests.UpsertListContactRequest) (*responses.ListContactAddResult, error) {
 	return recordBody(c.ListsAPI.UpsertListContact(c.auth, c.accountUUID, listID, idOrEmail, req))
 }
 

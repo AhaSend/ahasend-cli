@@ -57,9 +57,9 @@ func TestEmailStatsTableHeadersAreThePlainLabels(t *testing.T) {
 	render := func(h ResponseHandler) error { return h.HandleEmailStats(styleEmailStats(true), StatsConfig{}) }
 
 	labels := plainLabels(renderWith(t, "plain", render))
-	totals, row := labels[:9], labels[9:19]
+	totals, row := labels[:10], labels[10:21]
 	assert.Equal(t, []string{"Time Period", "Reception", "Delivered", "Bounced", "Suppressed", "Complained",
-		"Deferred", "Opened", "Clicked"}, totals)
+		"Unsubscribed", "Deferred", "Opened", "Clicked"}, totals)
 	assert.Equal(t, append([]string{"Time Period", "Sender Domain"}, totals[1:]...), row)
 	cells := tableCells(renderWith(t, "table", render))
 	assert.Equal(t, upper(totals), cells[0], "the header of the totals table")

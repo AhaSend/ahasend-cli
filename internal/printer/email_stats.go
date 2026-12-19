@@ -9,7 +9,8 @@ import (
 // emailStatsLabels name the counters of email statistics, in the order of
 // the API's fields: the table's columns and plain output's lines.
 var emailStatsLabels = []string{
-	"Reception", "Delivered", "Bounced", "Suppressed", "Complained", "Deferred", "Opened", "Clicked",
+	"Reception", "Delivered", "Bounced", "Suppressed", "Complained", "Unsubscribed",
+	"Deferred", "Opened", "Clicked",
 }
 
 // emailStatsCSVHeaders name the CSV columns of a row of email statistics,
@@ -17,7 +18,7 @@ var emailStatsLabels = []string{
 var emailStatsCSVHeaders = []string{
 	"from_timestamp", "to_timestamp", "sender_domain",
 	"reception_count", "delivered_count", "bounced_count", "suppressed_count",
-	"complained_count", "deferred_count", "opened_count", "clicked_count",
+	"complained_count", "unsubscribed_count", "deferred_count", "opened_count", "clicked_count",
 }
 
 // noEmailStatsRows is what table and plain output show after the totals
@@ -133,6 +134,7 @@ func emailStatsValues(counts *responses.EmailStatisticsTotals) []string {
 		formatInt64(counts.BouncedCount),
 		formatInt64(counts.SuppressedCount),
 		formatInt64(counts.ComplainedCount),
+		formatInt64(counts.UnsubscribedCount),
 		formatInt64(counts.DeferredCount),
 		formatInt64(counts.OpenedCount),
 		formatInt64(counts.ClickedCount),

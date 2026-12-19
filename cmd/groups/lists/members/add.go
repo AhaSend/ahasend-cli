@@ -22,10 +22,17 @@ func NewAddCommand() *cobra.Command {
 
 Name contacts with --email and --contact-id, which can be used multiple times,
 split on commas and combine, or with --file, a JSON file holding
-{"data":[...]} whose items are {"email": "..."} or {"id": "..."}. The API
-reports each contact's outcome: contacts already on the list are skipped, and
-unknown or invalid ones fail with a reason. The whole result is printed, and
-the command exits 1 when any contact failed.`,
+{"data":[...]} whose items are {"email": "..."} or {"id": "..."}. A file item
+can also hold "subscription_status", the status of a new member (confirmed,
+unconfirmed or unsubscribed), and, beside the status confirmed, "consent",
+your own proof that the person agreed:
+{"given_at": "...", "text": "...", "page_url": "...", "ip": "..."}, where
+given_at is an RFC 3339 time and page_url and ip are optional. On a double
+opt-in list, a member that becomes unconfirmed, with no status or with
+unconfirmed, gets the list's confirmation email. The API reports each
+contact's outcome: contacts already on the list are skipped, and unknown or
+invalid ones fail with a reason. The whole result is printed, and the command
+exits 1 when any contact failed.`,
 		Example: `  # Add contacts by email address
   ahasend lists members add 123e4567-e89b-12d3-a456-426614174000 --email a@example.com --email b@example.com
 
