@@ -5,7 +5,7 @@ go 1.26.0
 toolchain go1.27.2
 
 require (
-	github.com/AhaSend/ahasend-go v0.8.0
+	github.com/AhaSend/ahasend-go v0.9.1-0.20261219100237-810fc4e742e1
 	github.com/fatih/color v1.19.0
 	github.com/google/uuid v1.6.0
 	github.com/gorilla/websocket v1.5.3
@@ -37,5 +37,3 @@ require (
 	gopkg.in/alexcesaro/quotedprintable.v3 v3.0.0-20150716171945-2caba252f4dc // indirect
 	gopkg.in/check.v1 v1.0.0-20190902080502-41f04d3bba15 // indirect
 )
-
-replace github.com/AhaSend/ahasend-go => /home/farhadh/Code/AhaSend/sdks/ahasend-go-worktrees/automation-numbers
